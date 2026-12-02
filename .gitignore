@@ -1,0 +1,17 @@
+.env
+.env.local
+env_config.txt
+.streamlit/secrets.toml
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+.hypothesis/
+chroma_db/
+*.egg-info/
+logs/
+data/
+test_report.txt
+demo.db
+safe_files/
