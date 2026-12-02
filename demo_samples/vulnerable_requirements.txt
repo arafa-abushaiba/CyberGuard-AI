@@ -1,0 +1,13 @@
+# CyberGuard AI demo: real, old releases with publicly known CVEs (NEVER use in production)
+flask==0.12.2
+jinja2==2.10
+werkzeug==0.14.1
+requests==2.19.1
+urllib3==1.24.1
+pyyaml==5.3
+django==2.2.0
+pillow==8.0.0
+cryptography==2.1.4
+numpy==1.16.0
+paramiko==2.4.1
+sqlalchemy==1.2.0

@@ -1,0 +1,153 @@
+openapi: 3.0.3
+info:
+  title: Acme Customer Portal API
+  version: "1.0.0"
+  description: Intentionally insecure API specification used for the CyberGuard AI demo.
+servers:
+  - url: http://api.acme-portal.example.com/v1
+paths:
+  /login:
+    post:
+      summary: Log in
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                username: {type: string}
+                password: {type: string}
+      responses:
+        "200":
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  access_token: {type: string}
+  /users:
+    get:
+      summary: List all users
+      responses:
+        "200":
+          description: All users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/User"
+    post:
+      summary: Create a user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewUser"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+  /users/{userId}:
+    get:
+      summary: Get a user by id
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema: {type: integer}
+      responses:
+        "200":
+          description: The user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+    delete:
+      summary: Delete a user
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema: {type: integer}
+      responses:
+        "204":
+          description: Deleted
+  /orders/{orderId}:
+    get:
+      summary: Get an order
+      security:
+        - basicAuth: []
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema: {type: integer}
+      responses:
+        "200":
+          description: The order
+          content:
+            application/json:
+              schema:
+                type: object
+  /reports:
+    get:
+      summary: Download a report from a URL
+      parameters:
+        - name: callback_url
+          in: query
+          schema: {type: string}
+        - name: api_key
+          in: query
+          schema: {type: string}
+        - name: limit
+          in: query
+          schema: {type: integer}
+      responses:
+        "200":
+          description: Reports
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {type: object, properties: {id: {type: integer}, title: {type: string}}}
+  /admin/export:
+    get:
+      summary: Export the entire database
+      responses:
+        "200":
+          description: Export
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  dump: {type: string}
+components:
+  securitySchemes:
+    basicAuth:
+      type: http
+      scheme: basic
+  schemas:
+    User:
+      type: object
+      properties:
+        id: {type: integer}
+        email: {type: string, format: email}
+        password_hash: {type: string}
+        ssn: {type: string}
+        role: {type: string}
+    NewUser:
+      type: object
+      properties:
+        email: {type: string}
+        password: {type: string}
+        role: {type: string}
+        is_admin: {type: boolean}

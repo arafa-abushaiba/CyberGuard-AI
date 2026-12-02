@@ -1,0 +1,167 @@
+[
+  {
+    "id": "8af1df3dd643",
+    "created_at": "2026-12-02T19:57:12.960830+00:00",
+    "target_id": null,
+    "target_label": "Pasted/uploaded log",
+    "trigger_type": "LOG_ANOMALY",
+    "severity": "CRITICAL",
+    "acknowledged": false,
+    "report": {
+      "ai_used": true,
+      "summary": "An active multi-vector attack originating from IP 203.0.113.77 has been detected against the target application. The threat actor is systematically probing and attacking various endpoints, evidenced by 12 failed login attempts, path traversal probes targeting `/../../../../etc/passwd`, `/.env`, and `/.git/config`, an XSS payload via `/comment?x=<script>alert(1)</script>`, and a successful SQL injection payload via `/items?id=1 UNION SELECT username,password FROM users--` which returned a 200 OK status. This indicates an active compromise of database confidentiality.",
+      "business_logic_risks": [
+        "IP 203.0.113.77 generated 58 out of 59 requests (98%), indicating an unthrottled automated scanner or bot executing reconnaissance and exploitation without rate limiting.",
+        "The endpoint /items?id=1 returned a 200 OK status when presented with a UNION SELECT SQLi payload, confirming that database contents (username, password) were likely exfiltrated.",
+        "Sensitive configuration and repository files (.env, .git/config, /../../../../etc/passwd) are being actively probed by 203.0.113.77.",
+        "The endpoint /comment reflects raw user input containing a script tag (<script>alert(1)</script>), demonstrating stored or reflected XSS vulnerabilities."
+      ],
+      "priority_fixes": [
+        "Block IP address 203.0.113.77 immediately at the WAF or firewall level to halt ongoing scanning and exploitation.",
+        "Revoke and rotate all database credentials and application secrets, as the SQLi query `UNION SELECT username,password FROM users--` successfully returned a 200 OK response.",
+        "Implement parameterized queries and prepared statements on the /items endpoint to remediate the SQL injection vulnerability.",
+        "Add strict input sanitization and output encoding on the /comment endpoint to neutralize XSS vectors.",
+        "Restrict access to sensitive files and directories such as /.env, /.git/config, and system files via web server configuration rules."
+      ],
+      "confidence": "high",
+      "meta": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "attempts": [
+          {
+            "provider": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "ok"
+          }
+        ]
+      },
+      "kev_matches": [],
+      "dashboard": {
+        "risk_score": 84,
+        "posture_scores": {
+          "Auth": 77,
+          "Transport": 95,
+          "Injection": 59,
+          "Supply-Chain": 95,
+          "Exposure": 95
+        },
+        "attack_chain_nodes": [
+          "IP 203.0.113.77 Reconnaissance & Brute Force",
+          "Path Traversal Probes (/../../../../etc/passwd, /.env)",
+          "SQL Injection /items?id=1 (UNION SELECT)",
+          "Data Exfiltration (200 OK response)",
+          "XSS Injection (/comment endpoint)"
+        ],
+        "attack_chain_edges": [
+          [
+            "IP 203.0.113.77 Reconnaissance & Brute Force",
+            "Path Traversal Probes (/../../../../etc/passwd, /.env)"
+          ],
+          [
+            "Path Traversal Probes (/../../../../etc/passwd, /.env)",
+            "SQL Injection /items?id=1 (UNION SELECT)"
+          ],
+          [
+            "SQL Injection /items?id=1 (UNION SELECT)",
+            "Data Exfiltration (200 OK response)"
+          ],
+          [
+            "Data Exfiltration (200 OK response)",
+            "XSS Injection (/comment endpoint)"
+          ]
+        ],
+        "attacker_persona_simulation": "As an external attacker operating from IP 203.0.113.77, I first perform a brute-force login attempt to test authentication controls. Failing that, I immediately launch a series of path traversal probes targeting /../../../../etc/passwd, /.env, and /.git/config to map out internal system files and configuration secrets. Finding standard endpoints exposed, I test the /items endpoint with a SQL injection payload (UNION SELECT username,password FROM users--), which successfully returns a 200 OK status containing harvested credentials. Finally, I inject a cross-site scripting payload into the /comment endpoint to verify input reflection and prepare for session hijacking.",
+        "attacker_persona_simulation_ar": "\u0628\u0635\u0641\u062a\u064a \u0645\u0647\u0627\u062c\u0645\u0627\u064b \u062e\u0627\u0631\u062c\u064a\u064b\u0627 \u0623\u0639\u0645\u0644 \u0645\u0646 \u0639\u0646\u0648\u0627\u0646 IP 203.0.113.77\u060c \u0642\u0645\u062a \u0623\u0648\u0644\u0627\u064b \u0628\u0625\u062c\u0631\u0627\u0621 \u0645\u062d\u0627\u0648\u0644\u0629 \u062a\u0633\u062c\u064a\u0644 \u062f\u062e\u0648\u0644 \u0628\u0627\u0644\u0642\u0648\u0629 \u0627\u0644\u0639\u0645\u064a\u0627\u0621 \u0644\u0627\u062e\u062a\u0628\u0627\u0631 \u0636\u0648\u0627\u0628\u0637 \u0627\u0644\u0645\u0635\u0627\u062f\u0642\u0629. \u0648\u0628\u0639\u062f \u0641\u0634\u0644 \u0630\u0644\u0643\u060c \u0623\u0637\u0644\u0642\u062a \u0639\u0644\u0649 \u0627\u0644\u0641\u0648\u0631 \u0633\u0644\u0633\u0644\u0629 \u0645\u0646 \u0641\u062d\u0648\u0635\u0627\u062a \u0627\u062c\u062a\u064a\u0627\u0632 \u0627\u0644\u0645\u0633\u0627\u0631 \u0627\u0644\u062a\u064a \u062a\u0633\u062a\u0647\u062f\u0641 /../../../../etc/passwd \u0648 /.env \u0648 /.git/config \u0644\u0631\u0633\u0645 \u062e\u0631\u064a\u0637\u0629 \u0644\u0645\u0644\u0641\u0627\u062a \u0627\u0644\u0646\u0638\u0627\u0645 \u0627\u0644\u062f\u0627\u062e\u0644\u064a\u0629 \u0648\u0623\u0633\u0631\u0627\u0631 \u0627\u0644\u062a\u0643\u0648\u064a\u0646. \u0648\u0628\u0639\u062f \u0627\u0644\u0639\u062b\u0648\u0631 \u0639\u0644\u0649 \u0646\u0642\u0627\u0637 \u0646\u0647\u0627\u064a\u0629 \u0642\u064a\u0627\u0633\u064a\u0629 \u0645\u0643\u0634\u0648\u0641\u0629\u060c \u0642\u0645\u062a \u0628\u0627\u062e\u062a\u0628\u0627\u0631 \u0646\u0642\u0637\u0629 \u0627\u0644\u0646\u0647\u0627\u064a\u0629 /items \u0628\u062d\u0645\u0648\u0644\u0629 \u062d\u0642\u0646 SQL (UNION SELECT username,password FROM users--)\u060c \u0648\u0627\u0644\u062a\u064a \u0623\u0631\u062c\u0639\u062a \u0628\u0646\u062c\u0627\u062d \u062d\u0627\u0644\u0629 \u0627\u0633\u062a\u062c\u0627\u0628\u0629 200 OK \u062a\u062d\u062a\u0648\u064a \u0639\u0644\u0649 \u0628\u064a\u0627\u0646\u0627\u062a \u0627\u0644\u0627\u0639\u062a\u0645\u0627\u062f \u0627\u0644\u0645\u0633\u062a\u062e\u0631\u062c\u0629. \u0648\u0623\u062e\u064a\u0631\u064b\u0627\u060c \u0642\u0645\u062a \u0628\u062d\u0642\u0646 \u062d\u0645\u0648\u0644\u0629 XSS \u0641\u064a \u0646\u0642\u0637\u0629 \u0627\u0644\u0646\u0647\u0627\u064a\u0629 /comment \u0644\u0644\u062a\u062d\u0642\u0642 \u0645\u0646 \u0627\u0646\u0639\u0643\u0627\u0633 \u0627\u0644\u0645\u062f\u062e\u0644\u0627\u062a \u0648\u0627\u0644\u0627\u0633\u062a\u0639\u062f\u0627\u062f \u0644\u0644\u0627\u0633\u062a\u064a\u0644\u0627\u0621 \u0639\u0644\u0649 \u0627\u0644\u062c\u0644\u0633\u0627\u062a.",
+        "architectural_hardening": [
+          {
+            "title": "Enable Rate Limiting & IP Blocking",
+            "patch": "iptables -A INPUT -s 203.0.113.77 -j DROP"
+          },
+          {
+            "title": "Block Sensitive File Access in Nginx",
+            "patch": "location ~ /\\.(env|git) { deny all; return 404; }"
+          },
+          {
+            "title": "Use Prepared Statements for SQL Queries",
+            "patch": "stmt = db.prepare('SELECT * FROM items WHERE id = ?'); stmt.execute([id]);"
+          }
+        ],
+        "novel_findings": [
+          {
+            "title": "Unauthenticated SQL Injection on /items Endpoint",
+            "detail": "The endpoint /items?id=1 successfully processed a UNION SELECT query and returned a 200 OK status code, exposing database contents including usernames and passwords.",
+            "severity": "CRITICAL",
+            "title_ar": "\u062d\u0642\u0646 SQL \u063a\u064a\u0631 \u0645\u0648\u062b\u0642 \u0639\u0644\u0649 \u0646\u0642\u0637\u0629 \u0627\u0644\u0646\u0647\u0627\u064a\u0629 /items",
+            "detail_ar": "\u0642\u0627\u0645\u062a \u0646\u0642\u0637\u0629 \u0627\u0644\u0646\u0647\u0627\u064a\u0629 /items?id=1 \u0628\u0645\u0639\u0627\u0644\u062c\u0629 \u0627\u0633\u062a\u0639\u0644\u0627\u0645 UNION SELECT \u0628\u0646\u062c\u0627\u062d \u0648\u0623\u0631\u062c\u0639\u062a \u0631\u0645\u0632 \u062d\u0627\u0644\u0629 200 OK\u060c \u0645\u0645\u0627 \u0623\u062f\u0649 \u0625\u0644\u0649 \u0643\u0634\u0641 \u0645\u062d\u062a\u0648\u064a\u0627\u062a \u0642\u0627\u0639\u062f\u0629 \u0627\u0644\u0628\u064a\u0627\u0646\u0627\u062a \u0628\u0645\u0627 \u0641\u064a \u0630\u0644\u0643 \u0623\u0633\u0645\u0627\u0621 \u0627\u0644\u0645\u0633\u062a\u062e\u062f\u0645\u064a\u0646 \u0648\u0643\u0644\u0645\u0627\u062a \u0627\u0644\u0645\u0631\u0648\u0631."
+          },
+          {
+            "title": "Exposed Configuration and Version Control Endpoints",
+            "detail": "The application actively responds to path traversal and sensitive file probes for /.env and /.git/config, indicating potential misconfiguration in web server routing or document root settings.",
+            "severity": "HIGH",
+            "title_ar": "\u0646\u0646\u0642\u0627\u0637 \u0646\u0647\u0627\u064a\u0629 \u0627\u0644\u062a\u0643\u0648\u064a\u0646 \u0648\u0627\u0644\u062a\u062d\u0643\u0645 \u0628\u0627\u0644\u0625\u0635\u062f\u0627\u0631\u0627\u062a \u0627\u0644\u0645\u0643\u0634\u0648\u0641\u0629",
+            "detail_ar": "\u064a\u0633\u062a\u062c\u064a\u0628 \u0627\u0644\u062a\u0637\u0628\u064a\u0642 \u0628\u0646\u0634\u0627\u0637 \u0644\u0641\u062d\u0648\u0635\u0627\u062a \u0627\u062c\u062a\u064a\u0627\u0632 \u0627\u0644\u0645\u0633\u0627\u0631 \u0648\u0627\u0644\u0645\u0644\u0641\u0627\u062a \u0627\u0644\u062d\u0633\u0627\u0633\u0629 \u0644\u0640 /.env \u0648 /.git/config\u060c \u0645\u0645\u0627 \u064a\u0634\u064a\u0631 \u0625\u0644\u0649 \u0648\u062c\u0648\u062f \u0633\u0648\u0621 \u062a\u0643\u0648\u064a\u0646 \u0645\u062d\u062a\u0645\u0644 \u0641\u064a \u062a\u0648\u062c\u064a\u0647 \u062e\u0627\u062f\u0645 \u0627\u0644\u0648\u064a\u0628 \u0623\u0648 \u0625\u0639\u062f\u0627\u062f\u0627\u062a \u062c\u0630\u0631 \u0627\u0644\u0645\u0633\u062a\u0646\u062f\u0627\u062a."
+          }
+        ]
+      },
+      "summary_ar": "\u062a\u0645 \u0627\u0643\u062a\u0634\u0627\u0641 \u0647\u062c\u0648\u0645 \u0646\u0634\u0637 \u0645\u062a\u0639\u062f\u062f \u0627\u0644\u0645\u062a\u062c\u0647\u0627\u062a \u0645\u0635\u062f\u0631\u0647 \u0639\u0646\u0648\u0627\u0646 IP 203.0.113.77 \u0636\u062f \u0627\u0644\u062a\u0637\u0628\u064a\u0642 \u0627\u0644\u0645\u0633\u062a\u0647\u062f\u0641. \u064a\u0642\u0648\u0645 \u0627\u0644\u0645\u0647\u0627\u062c\u0645 \u0628\u0641\u062d\u0635 \u0648\u0645\u0647\u0627\u062c\u0645\u0629 \u0646\u0642\u0627\u0637 \u0627\u0644\u0646\u0647\u0627\u064a\u0629 \u0627\u0644\u0645\u062e\u062a\u0644\u0641\u0629 \u0628\u0634\u0643\u0644 \u0645\u0645\u0646\u0647\u062c\u060c \u0648\u064a\u062a\u0636\u062d \u0630\u0644\u0643 \u0645\u0646 \u062e\u0644\u0627\u0644 12 \u0645\u062d\u0627\u0648\u0644\u0629 \u062a\u0633\u062c\u064a\u0644 \u062f\u062e\u0648\u0644 \u0641\u0627\u0634\u0644\u0629\u060c \u0648\u0641\u062d\u0648\u0635\u0627\u062a \u0627\u062c\u062a\u064a\u0627\u0632 \u0627\u0644\u0645\u0633\u0627\u0631 \u0627\u0644\u062a\u064a \u062a\u0633\u062a\u0647\u062f\u0641 /../../../../etc/passwd \u0648 /.env \u0648 /.git/config\u060c \u0648\u062d\u0648\u0644\u0629 XSS \u0639\u0628\u0631 /comment?x=<script>alert(1)</script>\u060c \u0648\u062d\u0645\u0648\u0644\u0629 \u062d\u0642\u0646 SQL \u0646\u0627\u062c\u062d\u0629 \u0639\u0628\u0631 /items?id=1 UNION SELECT username,password FROM users-- \u0648\u0627\u0644\u062a\u064a \u0623\u0631\u062c\u0639\u062a \u062d\u0627\u0644\u0629 \u0627\u0633\u062a\u062c\u0627\u0628\u0629 200 OK. \u064a\u0634\u064a\u0631 \u0647\u0630\u0627 \u0625\u0644\u0649 \u0627\u062e\u062a\u0631\u0627\u0642 \u0646\u0634\u0637 \u0644\u0633\u0631\u064a\u0629 \u0642\u0627\u0639\u062f\u0629 \u0627\u0644\u0628\u064a\u0627\u0646\u0627\u062a.",
+      "business_logic_risks_ar": [
+        "\u0623\u0646\u062a\u062c \u0639\u0646\u0648\u0627\u0646 IP 203.0.113.77 \u0645\u0627 \u0645\u0639\u062f\u0644\u0647 58 \u0645\u0646 \u0623\u0635\u0644 59 \u0637\u0644\u0628\u064b\u0627 (98%)\u060c \u0645\u0645\u0627 \u064a\u0634\u064a\u0631 \u0625\u0644\u0649 \u0645\u0627\u0633\u062d \u0636\u0648\u0626\u064a \u062a\u0644\u0642\u0627\u0626\u064a \u0623\u0648 \u0631\u0648\u0628\u0648\u062a \u063a\u064a\u0631 \u0645\u0642\u064a\u062f \u064a\u062c\u0631\u0649 \u0627\u0644\u0627\u0633\u062a\u0637\u0644\u0627\u0639 \u0648\u0627\u0644\u0627\u0633\u062a\u063a\u0644\u0627\u0644 \u0628\u062f\u0648\u0646 \u062a\u062d\u062f\u064a\u062f \u0645\u0639\u062f\u0644 \u0627\u0644\u0637\u0644\u0628\u0627\u062a.",
+        "\u0623\u0631\u062c\u0639\u062a \u0646\u0642\u0637\u0629 \u0627\u0644\u0646\u0647\u0627\u064a\u0629 /items?id=1 \u062d\u0627\u0644\u0629 \u0627\u0633\u062a\u062c\u0627\u0628\u0629 200 OK \u0639\u0646\u062f \u0625\u0631\u0633\u0627\u0644 \u062d\u0645\u0648\u0644\u0629 SQLi \u0645\u0646 \u0646\u0648\u0639 UNION SELECT\u060c \u0645\u0645\u0627 \u064a\u0624\u0643\u062f \u0623\u0646\u0647 \u0642\u062f \u062a\u0645 \u062a\u0633\u0631\u064a\u0628 \u0645\u062d\u062a\u0648\u064a\u0627\u062a \u0642\u0627\u0639\u062f\u0629 \u0627\u0644\u0628\u064a\u0627\u0646\u0627\u062a (\u0627\u0633\u0645 \u0627\u0644\u0645\u0633\u062a\u062e\u062f\u0645\u060c \u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631) \u0639\u0644\u0649 \u0627\u0644\u0623\u0631\u062c\u062d.",
+        "\u064a\u062a\u0645 \u0641\u062d\u0635 \u0645\u0644\u0641\u0627\u062a \u0627\u0644\u062a\u0643\u0648\u064a\u0646 \u0648\u0627\u0644\u0645\u0633\u062a\u0648\u062f\u0639\u0627\u062a \u0627\u0644\u062d\u0633\u0627\u0633\u0629 (.env \u0648 .git/config \u0648 /../../../../etc/passwd) \u0628\u0634\u0643\u0644 \u0646\u0634\u0637 \u0628\u0648\u0627\u0633\u0637\u0629 \u0639\u0646\u0648\u0627\u0646 IP 203.0.113.77.",
+        "\u062a\u0639\u0643\u0633 \u0646\u0642\u0637\u0629 \u0627\u0644\u0646\u0647\u0627\u064a\u0629 /comment \u0645\u062f\u062e\u0644\u0627\u062a \u0627\u0644\u0645\u0633\u062a\u062e\u062f\u0645 \u0627\u0644\u062e\u0627\u0645 \u0627\u0644\u062a\u064a \u062a\u062d\u062a\u0648\u064a \u0639\u0644\u0649 \u0648\u0633\u0645 \u0646\u0635 \u0628\u0631\u0645\u062c\u064a (<script>alert(1)</script>)\u060c \u0645\u0645\u0627 \u064a\u0648\u0636\u062d \u0648\u062c\u0648\u062f \u062b\u063a\u0631\u0627\u062a XSS \u0645\u0646\u0639\u0643\u0633\u0629 \u0623\u0648 \u0645\u062e\u0632\u0646\u0629."
+      ],
+      "priority_fixes_ar": [
+        "\u062d\u0638\u0631 \u0639\u0646\u0648\u0627\u0646 IP 203.0.113.77 \u0641\u0648\u0631\u0627 \u0639\u0644\u0649 \u0645\u0633\u062a\u0648\u0649 \u062c\u062f\u0627\u0631 \u062d\u0645\u0627\u064a\u0629 \u062a\u0637\u0628\u064a\u0642\u0627\u062a \u0627\u0644\u0648\u064a\u0628 (WAF) \u0623\u0648 \u062c\u062f\u0627\u0631 \u0627\u0644\u062d\u0645\u0627\u064a\u0629 \u0644\u0648\u0642\u0627\u0641 \u0627\u0644\u0641\u062d\u0635 \u0648\u0627\u0644\u0627\u0633\u062a\u063a\u0644\u0627\u0644 \u0627\u0644\u0645\u0633\u062a\u0645\u0631.",
+        "\u0625\u0628\u0637\u0627\u0644 \u0648\u062a\u062f\u0648\u064a\u0631 \u062c\u0645\u064a\u0639 \u0628\u064a\u0627\u0646\u0627\u062a \u0627\u0639\u062a\u0645\u0627\u062f \u0642\u0627\u0639\u062f\u0629 \u0627\u0644\u0628\u064a\u0627\u0646\u0627\u062a \u0648\u0623\u0633\u0631\u0627\u0631 \u0627\u0644\u062a\u0637\u0628\u064a\u0642\u060c \u062d\u064a\u062b \u0623\u0631\u062c\u0639\u062a \u0627\u0633\u062a\u0639\u0644\u0627\u0645\u0627\u062a SQLi \u0645\u062b\u0644 UNION SELECT username,password FROM users-- \u0627\u0633\u062a\u062c\u0627\u0628\u0629 \u0646\u0627\u062c\u062d\u0629 \u0628\u062d\u0627\u0644\u0629 200 OK.",
+        "\u062a\u0646\u0641\u064a\u0630 \u0627\u0633\u062a\u0639\u0644\u0627\u0645\u0627\u062a \u0645\u064f\u0639\u0644\u0645\u0629 (Parameterized Queries) \u0648\u0627\u0644\u0639\u0628\u0627\u0631\u0627\u062a \u0627\u0644\u0645\u0639\u062f\u0629 (Prepared Statements) \u0639\u0644\u0649 \u0646\u0642\u0637\u0629 \u0627\u0644\u0646\u0647\u0627\u064a\u0629 /items \u0644\u0645\u0639\u0627\u0644\u062c\u0629 \u062b\u063a\u0631\u0629 \u062d\u0642\u0646 SQL.",
+        "\u0625\u0636\u0627\u0641\u0629 \u062a\u0639\u0642\u064a\u0645 \u0635\u0627\u0631\u0645 \u0644\u0644\u0645\u062f\u062e\u0644\u0627\u062a \u0627\u0644\u062a\u0631\u0645\u064a\u0632 \u0644\u0644\u0645\u062e\u0631\u062c\u0627\u062a \u0639\u0644\u0649 \u0646\u0642\u0637\u0629 \u0627\u0644\u0646\u0647\u0627\u064a\u0629 /comment \u0644\u062a\u062d\u064a\u064a\u062f \u0645\u062a\u062c\u0647\u0627\u062a XSS.",
+        "\u062a\u0642\u064a\u064a\u062f \u0627\u0644\u0648\u0635\u0648\u0644 \u0625\u0644\u0649 \u0627\u0644\u0645\u0644\u0641\u0627\u062a \u0648\u0627\u0644\u0623\u062f\u0644\u0629 \u0627\u0644\u062d\u0633\u0627\u0633\u0629 \u0645\u062b\u0644 /.env \u0648 /.git/config \u0648\u0645\u0644\u0641\u0627\u062a \u0627\u0644\u0646\u0638\u0627\u0645 \u0639\u0628\u0631 \u0642\u0648\u0627\u0639\u062f \u062a\u0643\u0648\u064a\u0646 \u062e\u0627\u062f\u0645 \u0627\u0644\u0648\u064a\u0628."
+      ]
+    },
+    "anomalies": [
+      {
+        "type": "BRUTE_FORCE_LOGIN",
+        "severity": "MEDIUM",
+        "ip": "203.0.113.77",
+        "count": 12,
+        "detail": "12 failed-login indicator(s) from 203.0.113.77 in this log slice"
+      },
+      {
+        "type": "PATH_TRAVERSAL_PROBE",
+        "severity": "HIGH",
+        "count": 3,
+        "detail": "3 path-traversal / sensitive-file probe request(s) detected",
+        "samples": [
+          "203.0.113.77 - - [02/Dec/2026:14:10:01 +0000] \"GET /../../../../etc/passwd HTTP/1.1\" 404 \"-\" \"-\"",
+          "203.0.113.77 - - [02/Dec/2026:14:10:02 +0000] \"GET /.env HTTP/1.1\" 404 \"-\" \"-\"",
+          "203.0.113.77 - - [02/Dec/2026:14:10:03 +0000] \"GET /.git/config HTTP/1.1\" 404 \"-\" \"-\""
+        ]
+      },
+      {
+        "type": "SQLI_PAYLOAD",
+        "severity": "CRITICAL",
+        "count": 1,
+        "detail": "1 request(s) contain a likely SQL-injection payload",
+        "samples": [
+          "203.0.113.77 - - [02/Dec/2026:14:10:06 +0000] \"GET /items?id=1 UNION SELECT username,password FROM users-- HTTP/1.1\" 200 \"-\" \"-\""
+        ]
+      },
+      {
+        "type": "XSS_PAYLOAD",
+        "severity": "HIGH",
+        "count": 1,
+        "detail": "1 request(s) contain a likely XSS payload",
+        "samples": [
+          "203.0.113.77 - - [02/Dec/2026:14:10:08 +0000] \"GET /comment?x=<script>alert(1)</script> HTTP/1.1\" 200 \"-\" \"-\""
+        ]
+      },
+      {
+        "type": "IP_REQUEST_SPIKE",
+        "severity": "MEDIUM",
+        "ip": "203.0.113.77",
+        "count": 58,
+        "detail": "203.0.113.77 accounts for 58/59 (98%) of requests in this slice - possible scan/DoS/bot"
+      }
+    ]
+  }
+]
